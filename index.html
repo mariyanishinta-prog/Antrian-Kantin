@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Kantin Tertib</title>
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+
+<style>
+body{
+margin:0;
+background:linear-gradient(135deg,#f8edeb,#e0f7fa,#ede7f6);
+font-family:'Poppins',sans-serif;
+display:flex;
+justify-content:center;
+}
+
+.container{
+width:100%;
+max-width:1200px;
+text-align:center;
+padding:40px;
+}
+
+.page{display:none;}
+
+h1{
+font-family:'Playfair Display',serif;
+font-size:48px;
+color:#6a1b9a;
+}
+
+h2{
+font-size:30px;
+color:#00838f;
+}
+
+.small{
+font-family:"Times New Roman";
+font-size:14px;
+}
+
+button{
+padding:12px 25px;
+margin:10px;
+border:none;
+border-radius:25px;
+background:#ce93d8;
+color:white;
+font-size:16px;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{
+background:#ab47bc;
+}
+
+input, select, textarea{
+padding:10px;
+margin:10px;
+border-radius:15px;
+border:1px solid #ccc;
+width:250px;
+text-align:center;
+}
+
+.menu-card{
+display:inline-block;
+background:white;
+padding:15px;
+margin:15px;
+border-radius:20px;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+width:200px;
+}
+
+.menu-card img{
+width:150px;
+height:100px;
+object-fit:cover;
+border-radius:15px;
+}
+
+.result-box{
+background:white;
+padding:25px;
+border-radius:25px;
+box-shadow:0 5px 20px rgba(0,0,0,0.1);
+display:inline-block;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- PAGE 1 -->
+<div class="page" id="page1" style="display:block;">
+<h1>KANTIN TERTIB</h1>
+<p class="small">Website Antrian Digital SMAN 94 Jakarta</p>
+<p>Membantu pembeli dan penjual agar antrian lebih teratur dan efisien.</p>
+<button onclick="nextPage(2)">Mulai</button>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page" id="page2">
+<h2>Login User</h2>
+<input type="text" id="nama" placeholder="Nama"><br>
+<input type="text" id="kelas" placeholder="Kelas"><br>
+<input type="text" id="telepon" placeholder="No Telepon"><br>
+<button onclick="nextPage(3)">Lanjut</button>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page" id="page3">
+<h2>Pilih Kantin</h2>
+<button onclick="pilihKantin('emak')">Kantin Emak</button>
+<button onclick="pilihKantin('umi')">Kantin Umi</button>
+<button onclick="pilihKantin('teteh')">Kantin Teteh</button>
+<button onclick="pilihKantin('sifa')">Kantin Ka Sifa</button>
+</div>
+
+<!-- PAGE 4 -->
+<div class="page" id="page4">
+<h2>Menu & Harga</h2>
+<div id="menuList"></div>
+<textarea id="request" placeholder="Request tambahan (contoh: pedas)"></textarea><br>
+<button onclick="prosesPesanan()">Lanjut</button>
+</div>
+
+<!-- PAGE 5 -->
+<div class="page" id="page5">
+<h2>Detail Pesanan</h2>
+<div class="result-box">
+<p id="detail"></p>
+<select id="waktu">
+<option>Istirahat Pertama</option>
+<option>Istirahat Kedua</option>
+</select><br>
+<select id="pembayaran" onchange="showQR()">
+<option value="cash">Cash</option>
+<option value="qris">QRIS</option>
+</select>
+<div id="qrBox"></div>
+<br>
+<button onclick="buatAntrian()">Konfirmasi</button>
+</div>
+</div>
+
+<!-- PAGE 6 -->
+<div class="page" id="page6">
+<h2>Status Antrian</h2>
+<div class="result-box">
+<p id="antrian"></p>
+<p id="status"></p>
+</div>
+</div>
+
+</div>
+
+<script>
+let kantin="";
+let totalHarga=0;
+let totalItem=0;
+let nomorAntrian=0;
+
+const menuData={
+emak:{
+"Nasi Goreng":10000,
+"Indomie Goreng":10000,
+"Kwetiau Goreng":10000,
+"Indomie Kuah":10000,
+"Nasi Ayam Katsu":10000,
+"Air Mineral":3000
+},
+umi:{
+"Pangsit Kuah":10000,
+"Tekwan":10000,
+"Cireng Kuah Keju":10000,
+"Roti Goreng Tepung":5000,
+"Basreng":5000
+},
+teteh:{
+"Nasi Ayam Serundeng":10000,
+"Tomyam":10000,
+"Gorengan":2000,
+"Seblak":10000
+},
+sifa:{
+"Ice Cream":5000,
+"Mie Ayam":10000
+}
+};
+
+function nextPage(num){
+document.querySelectorAll('.page').forEach(p=>p.style.display="none");
+document.getElementById("page"+num).style.display="block";
+}
+
+function pilihKantin(k){
+kantin=k;
+let html="";
+for(let item in menuData[k]){
+html+=`
+<div class="menu-card">
+<img src="https://source.unsplash.com/200x150/?food">
+<h4>${item}</h4>
+<p>Rp${menuData[k][item]}</p>
+<input type="number" min="0" value="0" id="${item}">
+</div>
+`;
+}
+document.getElementById("menuList").innerHTML=html;
+nextPage(4);
+}
+
+function prosesPesanan(){
+totalHarga=0;
+totalItem=0;
+
+for(let item in menuData[kantin]){
+let jumlah=parseInt(document.getElementById(item).value)||0;
+if(jumlah>0){
+totalHarga+=jumlah*menuData[kantin][item];
+totalItem+=jumlah;
+}
+}
+
+document.getElementById("detail").innerHTML=
+"Jumlah Pesanan: "+totalItem+
+"<br>Total Harga: Rp"+totalHarga;
+
+nextPage(5);
+}
+
+function showQR(){
+let metode=document.getElementById("pembayaran").value;
+if(metode=="qris"){
+document.getElementById("qrBox").innerHTML=
+"<p>Scan QRIS berikut:</p><img src='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=QRIS_KANTIN_TERIB'>";
+}else{
+document.getElementById("qrBox").innerHTML="";
+}
+}
+
+function buatAntrian(){
+nomorAntrian++;
+let waktuTunggu=nomorAntrian*60000;
+
+document.getElementById("antrian").innerHTML=
+"Nomor Antrian Anda: "+nomorAntrian;
+
+document.getElementById("status").innerHTML=
+"Status: Sedang Diproses...";
+
+nextPage(6);
+
+setTimeout(()=>{
+document.getElementById("status").innerHTML=
+"Status: READY ✅ Silakan Ambil";
+},waktuTunggu);
+}
+</script>
+
+</body>
+</html>
